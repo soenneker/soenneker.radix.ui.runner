@@ -25,8 +25,8 @@
     <ItemGroup>
 <PackageReference Include="Soenneker.Extensions.LoggerConfiguration" Version="11.0.1508" />
         <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.1" />
-        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2830" />
-        <PackageReference Include="Soenneker.Playwrights.Crawler" Version="11.0.436" />
+        <PackageReference Include="Soenneker.Managers.Runners" Version="11.0.2832" />
+        <PackageReference Include="Soenneker.Playwrights.Crawler" Version="11.0.437" />
         <PackageReference Include="Soenneker.Utils.File.Download" Version="11.0.1916" />
     </ItemGroup>
     <ItemGroup>
