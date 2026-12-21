@@ -233,14 +233,26 @@ public sealed class FileOperationsUtil : IFileOperationsUtil
 
     private static string GetFamilyName(string componentsRoot, string htmlFile)
     {
-        string relativePath = Path.GetRelativePath(componentsRoot, htmlFile);
-        string withoutExtension = Path.ChangeExtension(relativePath, null) ?? relativePath;
-        string normalized = withoutExtension.Replace(Path.DirectorySeparatorChar, '-').Replace(Path.AltDirectorySeparatorChar, '-');
+        // The directory enumerator normally returns direct descendants with the same root prefix.
+        ReadOnlySpan<char> relative = htmlFile.StartsWith(componentsRoot, StringComparison.Ordinal) &&
+                                      htmlFile.Length > componentsRoot.Length && htmlFile[componentsRoot.Length] == Path.DirectorySeparatorChar
+            ? htmlFile.AsSpan(componentsRoot.Length + 1)
+            : Path.GetRelativePath(componentsRoot, htmlFile);
 
-        if (normalized.EndsWith("-index", StringComparison.OrdinalIgnoreCase))
-            normalized = normalized[..^"-index".Length];
+        ReadOnlySpan<char> name = relative[..^(relative.EndsWith(".") ? 1 : Path.GetExtension(relative).Length)];
+        if (name.Length >= 6 && name[^5..].Equals("index", StringComparison.OrdinalIgnoreCase) &&
+            (name[^6] == '-' || name[^6] == Path.DirectorySeparatorChar || name[^6] == Path.AltDirectorySeparatorChar))
+            name = name[..^6];
 
-        return normalized.Equals("index", StringComparison.OrdinalIgnoreCase) ? "components" : normalized;
+        if (name.Equals("index", StringComparison.OrdinalIgnoreCase))
+            return "components";
+
+        return string.Create(name.Length, name, static (destination, source) =>
+        {
+            source.Replace(destination, Path.DirectorySeparatorChar, '-');
+            if (Path.AltDirectorySeparatorChar != Path.DirectorySeparatorChar)
+                destination.Replace(Path.AltDirectorySeparatorChar, '-');
+        });
     }
 
     private static void AppendPreview(StringBuilder builder, StringBuilder preview)
